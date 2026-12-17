@@ -8,7 +8,7 @@ import { cores, formatarReais, raio } from './theme';
 
 const COLUNAS = [
   { titulo: 'Material', largura: 170 },
-  { titulo: 'Fase', largura: 90 },
+  { titulo: 'Fase', largura: 108 },
   { titulo: 'Qtd.', largura: 70 },
   { titulo: 'Usado', largura: 118 },
   { titulo: 'Saldo', largura: 70 },
