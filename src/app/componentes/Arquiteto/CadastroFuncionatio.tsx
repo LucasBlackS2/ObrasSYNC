@@ -1,159 +1,66 @@
-import { useRouter } from "expo-router";
-import React, { useState } from "react";
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { funcionarios } from "../../services/FuncionarioApi";
+import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { KeyboardAvoidingView, Platform, Text } from 'react-native';
+import { cadastrarFuncionario, ErroApi } from '../../../ui/api';
+import { Botao, Campo, Opcoes, Tela } from '../../../ui/componentes';
+import { cores, espaco, fonte } from '../../../ui/theme';
+
+const CARGOS = ['Pedreiro', 'Servente', 'Eletricista', 'Encanador', 'Pintor', 'Carpinteiro'];
 
 export default function Funcionario() {
   const router = useRouter();
   const [nome, setNome] = useState('');
   const [cargo, setCargo] = useState('');
-  const [sexo , setSexo] = useState('');
+  const [sexo, setSexo] = useState<'MASCULINO' | 'FEMININO' | ''>('');
   const [idade, setIdade] = useState('');
+  const [erro, setErro] = useState('');
+  const [salvando, setSalvando] = useState(false);
 
-  const handlefuncionarios = async () => {
-    if (!nome || !cargo || !sexo || !idade) {
-      alert("Preencha todos os campos");
+  const salvar = async () => {
+    const idadeNum = parseInt(idade, 10);
+    if (!nome.trim() || !cargo.trim() || !sexo || !idade) {
+      setErro('Preencha todos os campos.');
       return;
     }
-
+    if (!(idadeNum >= 14 && idadeNum <= 100)) {
+      setErro('Digite uma idade válida.');
+      return;
+    }
+    setErro('');
+    setSalvando(true);
     try {
-      const data = await funcionarios(
-        nome,
-        cargo,
-        sexo,
-        parseInt(idade, 10)
-      );
-
-      if (data.success) {
-        alert(data.message);
-        router.push("/ArquitetoHome");
-      } else {
-        alert(data.message || "Erro ao cadastrar");
-      }
-    } catch (error) {
-      console.error(error);
-      alert("Erro de conexão com o servidor");
+      await cadastrarFuncionario({ nome: nome.trim(), cargo: cargo.trim(), sexo, idade: idadeNum });
+      router.back();
+    } catch (e) {
+      setErro(e instanceof ErroApi ? e.message : 'Não foi possível cadastrar.');
+    } finally {
+      setSalvando(false);
     }
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Cadastro de Funcionario</Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Nome Completo"
-        value={nome}
-        onChangeText={setNome}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Cargo"
-        value={cargo}
-        onChangeText={setCargo}
-      />
-
-      <Text style={styles.label}>Sexo</Text>
-      <View style={styles.sexoContainer}>
-        <TouchableOpacity
-          style={[styles.sexoButton, sexo === "MASCULINO" && styles.sexoSelecionado]}
-          onPress={() => setSexo("MASCULINO")}
-        >
-          <Text style={styles.sexoText}>Masculino</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.sexoButton, sexo === "FEMININO" && styles.sexoSelecionado]}
-          onPress={() => setSexo("FEMININO")}
-        >
-          <Text style={styles.sexoText}>Feminino</Text>
-        </TouchableOpacity>
-      </View>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Idade"
-        value={idade}
-        onChangeText={setIdade}
-        keyboardType="numeric"
-      />
-
-      <TouchableOpacity
-        style={styles.button}
-        onPress={handlefuncionarios}
-      >
-        <Text style={styles.buttonText}>Registrar</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity style={styles.button} onPress={() => router.back()}>
-        <Text style={styles.buttonText}>Voltar</Text>
-      </TouchableOpacity>
-    </View>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <Tela voltar titulo="Novo funcionário">
+        <Campo rotulo="Nome completo" placeholder="Ex: João da Silva" value={nome} onChangeText={setNome} />
+        <Campo rotulo="Cargo" placeholder="Ex: Pedreiro" value={cargo} onChangeText={setCargo} />
+        <Opcoes
+          opcoes={CARGOS.map((c) => ({ valor: c, rotulo: c }))}
+          valor={cargo}
+          onChange={setCargo}
+        />
+        <Text style={[fonte.corpo, { fontWeight: '600', marginBottom: 6 }]}>Sexo</Text>
+        <Opcoes
+          opcoes={[
+            { valor: 'MASCULINO', rotulo: 'Masculino' },
+            { valor: 'FEMININO', rotulo: 'Feminino' },
+          ]}
+          valor={sexo}
+          onChange={setSexo}
+        />
+        <Campo rotulo="Idade" placeholder="Ex: 35" keyboardType="number-pad" value={idade} onChangeText={setIdade} />
+        {erro ? <Text style={{ color: cores.perigo, marginBottom: espaco.sm }}>{erro}</Text> : null}
+        <Botao titulo="Cadastrar" icone="person-add-outline" onPress={salvar} carregando={salvando} />
+      </Tela>
+    </KeyboardAvoidingView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 20,
-    justifyContent: 'center',
-    backgroundColor: '#f0ecec',
-  },
-  title: {
-    color: '#0f0d0d',
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  label: {
-    color: '#1f1010',
-    fontSize: 18,
-    marginBottom: 10,
-    textAlign: 'center',
-  },
-  input: {
-    height: 50,
-    margin: 10,
-    padding: 10,
-    borderColor: "#7a9d2d",
-    textAlign: "center",
-    borderWidth: 1,
-    marginBottom: 15,
-    borderRadius: 5,
-    backgroundColor: "#bfbaba",
-    color: "#0b0808",
-  },
-  sexoContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    marginVertical: 10,
-  },
-  sexoButton: {
-    padding: 12,
-    borderWidth: 1,
-    borderColor: "#7a9d2d",
-    borderRadius: 5,
-    marginHorizontal: 5,
-    backgroundColor: "#0b0b0b",
-  },
-  sexoSelecionado: {
-    backgroundColor: "#007AFF",
-  },
-  sexoText: {
-    color: "#fff",
-    fontWeight: "bold",
-  },
-  button: {
-    backgroundColor: '#007AFF',
-    padding: 12,
-    borderRadius: 8,
-    alignItems: 'center',
-    margin:10,
-  },
-  buttonText: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-});
