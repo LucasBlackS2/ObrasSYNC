@@ -1,80 +1,46 @@
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef } from 'react';
-import { Animated, Image, View } from 'react-native';
+import { Animated, Image, StyleSheet, Text, View } from 'react-native';
+import { cores } from '../ui/theme';
 
-// You can then use your `FadeInView` in place of a `View` in your components:
-export default ()=> {
-  const fadeAnim = useRef(new Animated.Value(0)).current; // Para o texto
-  const overlayAnim = useRef(new Animated.Value(1)).current; // Começa com overlay preto
-  const router = useRouter()
+// Abertura curta: logo surge, nome aparece e segue para a escolha de perfil.
+export default function Abertura() {
+  const router = useRouter();
+  const escala = useRef(new Animated.Value(0.8)).current;
+  const opacidade = useRef(new Animated.Value(0)).current;
+  const texto = useRef(new Animated.Value(0)).current;
+
   useEffect(() => {
-    Animated.parallel([
-      // Animação do texto aparecendo
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 4000, // 4 segundos, junto com o clareamento
-        useNativeDriver: true,
-      }),
-      // Animação do overlay clareando gradualmente
-      Animated.timing(overlayAnim, {
-        toValue: 0, // Vai de preto (1) para transparente (0)
-        duration: 10000, // 4 segundos para clarear
-        useNativeDriver: true,
-      }),
-    ]).start(()=>
-    router.navigate('/tela'));
-  }, [fadeAnim, overlayAnim]);
+    const anim = Animated.sequence([
+      Animated.parallel([
+        Animated.spring(escala, { toValue: 1, friction: 6, useNativeDriver: true }),
+        Animated.timing(opacidade, { toValue: 1, duration: 500, useNativeDriver: true }),
+      ]),
+      Animated.timing(texto, { toValue: 1, duration: 400, useNativeDriver: true }),
+      Animated.delay(700),
+    ]);
+    anim.start(({ finished }) => finished && router.replace('/tela'));
+    return () => anim.stop();
+  }, [escala, opacidade, texto, router]);
 
   return (
-    <View style={{ flex: 1 }}>
-      {/* Imagem de fundo cobrindo toda a tela */}
-      <Image
-        source={require('./page/img/logo.png')}
-        style={{
-          position:'center',
-          height: '100%',
-          width: '100%',
-          resizeMode: 'contain',
-        }}
-      />
-
-      {/* Overlay preto que vai clareando */}
-      <Animated.View
-        style={{
-          position: 'absolute',
-          width: '100%',
-          height: '100%',
-          backgroundColor: 'black',
-          opacity: overlayAnim,
-        }}
-      />
-
-      {/* Conteúdo sobreposto à imagem */}
-      <View
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor:'rgba(0, 0, 0, 0.75)',
-        }}>
-        <Animated.Text
-          style={{
-            fontSize: 50, // Texto menor
-            textAlign: 'center',
-            color: 'white',
-            fontWeight: 'bold',
-            textShadowColor: 'rgba(0, 0, 0, 0.75)',
-            textShadowOffset: { width: 2, height: 2 },
-            textShadowRadius: 5,
-            opacity: fadeAnim,
-          }}>
-          ObraSync
-        </Animated.Text>
-      </View>
+    <View style={styles.container}>
+      <Animated.View style={{ opacity: opacidade, transform: [{ scale: escala }] }}>
+        <Image source={require('./page/img/logo.png')} style={styles.logo} />
+      </Animated.View>
+      <Animated.View style={{ opacity: texto, alignItems: 'center' }}>
+        <Text style={styles.nome}>
+          Obra<Text style={{ color: cores.primaria }}>Sync</Text>
+        </Text>
+        <Text style={styles.slogan}>Arquiteto, mestre e cliente na mesma obra</Text>
+      </Animated.View>
     </View>
   );
-};
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: cores.branco, alignItems: 'center', justifyContent: 'center' },
+  logo: { width: 140, height: 140, borderRadius: 32 },
+  nome: { marginTop: 20, fontSize: 36, fontWeight: '800', color: cores.grafite },
+  slogan: { marginTop: 6, fontSize: 15, color: cores.textoSuave },
+});

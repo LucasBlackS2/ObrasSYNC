@@ -1,152 +1,66 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Tela } from '../ui/componentes';
+import { cores, espaco, fonte, papeis, Papel, raio, sombra } from '../ui/theme';
+
+const destinos: Record<Papel, { rota: string; descricao: string }> = {
+  ARQUITETO: { rota: '/componentes/Arquiteto/Login', descricao: 'Crie obras, materiais, cronograma e equipe' },
+  MESTRE: { rota: '/componentes/MestreObras/codigoMestre', descricao: 'Entre com o código da obra e fale com a equipe' },
+  CLIENTE: { rota: '/componentes/cliente/codigoCliente', descricao: 'Acompanhe o andamento da sua obra' },
+};
 
 export default function SelecionarPerfil() {
   const router = useRouter();
-  const user = { nome: "" }; // Substitua por lógica real de autenticação
+
   return (
-    <View style={styles.container}>
-      <ScrollView>
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={() => router.push('./componentes/Arquiteto/Login')}>
-            <Text style={styles.backText} >←</Text>
-          </TouchableOpacity>
-          </View>
-        <View>
-        <Text style={styles.title}>Selecionar Perfil</Text>
-        <View style={{ width:1 }} /> {/* espaço para alinhar */}
-      </View>
-      <View style={styles.containerIma}>
-        <Image source={require('./page/img/logo.png')} style={styles.img} />
-      </View>
-      <View style={styles.title}>
-      
-      <Text style={styles.user}>Bem-vindo {user?.nome || ''}</Text>
-      
-      <Text style={styles.titulo}>
-        ObrasSync
-      </Text>
-</View>
-      {/* Texto de instrução */}
-      <View style={styles.instruction}>
-        <Text style={styles.instructionText}>
-          Escolha uma das opções abaixo:
+    <Tela>
+      <View style={styles.topo}>
+        <Image source={require('./page/img/logo.png')} style={styles.logo} />
+        <Text style={styles.nome}>
+          Obra<Text style={{ color: cores.primaria }}>Sync</Text>
         </Text>
+        <Text style={[fonte.legenda, { textAlign: 'center' }]}>Quem está usando o app?</Text>
       </View>
 
-      {/* Opções */}
-      <View style={styles.options}>
-        <TouchableOpacity style={styles.optionButton} onPress={() => router.push('./componentes/Arquiteto/Login')}>
-          <Text style={styles.optionText}>Arquiteto</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.optionButton} onPress={() => router.push('./componentes/MestreObras/codigoMestre')}>
-          <Text style={styles.optionText}>Mestre de Obras</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.optionButton} onPress={() => router.push('./componentes/cliente/codigoCliente')}>
-          <Text style={styles.optionText}>Cliente</Text>
-        </TouchableOpacity>
-      </View>
-      </ScrollView>
-
-    </View>
+      {(Object.keys(destinos) as Papel[]).map((papel) => {
+        const info = papeis[papel];
+        return (
+          <Pressable
+            key={papel}
+            accessibilityRole="button"
+            onPress={() => router.push(destinos[papel].rota as any)}
+            style={({ pressed }) => [styles.opcao, pressed && { opacity: 0.9, transform: [{ scale: 0.99 }] }]}
+          >
+            <View style={[styles.icone, { backgroundColor: info.corClara }]}>
+              <Ionicons name={info.icone as any} size={26} color={info.cor} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={fonte.subtitulo}>{info.nome}</Text>
+              <Text style={fonte.legenda}>{destinos[papel].descricao}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={22} color="#9AA3AF" />
+          </Pressable>
+        );
+      })}
+    </Tela>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#eeeaea',
-  
-  },
-  header: {
-
+  topo: { alignItems: 'center', marginTop: espaco.xl, marginBottom: espaco.xl },
+  logo: { width: 96, height: 96, borderRadius: 24 },
+  nome: { marginTop: espaco.md, fontSize: 30, fontWeight: '800', color: cores.grafite },
+  opcao: {
+    flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#eeeaea', // Roxo
-    paddingHorizontal: 10,
-    paddingVertical: 15,
+    gap: espaco.md,
+    backgroundColor: cores.cartao,
+    borderRadius: raio.lg,
+    padding: espaco.lg,
+    marginBottom: espaco.md,
+    ...sombra,
   },
-  backButton: {
-    padding: 5,
-    borderRadius: 5,
-    marginEnd: 'auto',
-
-  },
-  backText: {
-    color: '#111111',
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  title: {
-    flex:1,
-    alignItems:'center',
-    color: '#080404',
-    fontSize: 18,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    margin: 20,
-    
-  },
-  user: {
-    alignItems:'center',
-    justifyContent:'center',
-    height: 50,
-
-    fontSize: 26,
-    color: '#080808',
-    fontWeight: 'bold',
-
-  },
-  instruction: {
-    alignItems:'center',
-    marginTop:10,
-
-    paddingHorizontal: 1,
-  },
-  instructionText: {
-    fontSize: 16,
-    color: '#120e0e',
-    marginTop: -100,
-  },
-  options: {
-    marginTop: 20,
-    paddingHorizontal: 15,
-
-  },
-  optionButton: {
-    backgroundColor: '#124fd2',
-    paddingVertical: 15,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  optionText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600',
-  },
-  img:{
-    height:250,
-    width:250,
-  },
- containerIma:{
-  flex:1,
-  alignItems:'center',
-  justifyContent: 'center',
-
-
- },
-titulo:{
-  alignItems:'center',
-  color:'Black',
-  fontSize: 26,
-  margin:10,
-  justifyContent:"center",
-  fontWeight: 'bold',
-  marginTop:10,
-},
-  
+  icone: { width: 52, height: 52, borderRadius: raio.md, alignItems: 'center', justifyContent: 'center' },
 });
