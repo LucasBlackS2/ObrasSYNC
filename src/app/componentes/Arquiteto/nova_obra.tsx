@@ -1,195 +1,113 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { novaObras } from '../../services/obras';
+import { KeyboardAvoidingView, Platform, Share, StyleSheet, Text, View } from 'react-native';
+import { criarObra, ErroApi } from '../../../ui/api';
+import { Botao, Campo, Cartao, Opcoes, Tela } from '../../../ui/componentes';
+import { definirSessao, Obra } from '../../../ui/sessao';
+import { cores, espaco, fonte, raio } from '../../../ui/theme';
+
+const TIPOS = [
+  { valor: 'Casa', rotulo: 'Casa' },
+  { valor: 'Edifício', rotulo: 'Edifício' },
+  { valor: 'Projeto Diferente', rotulo: 'Outro projeto' },
+];
+
 export default function NovaObra() {
   const router = useRouter();
   const [nome, setNome] = useState('');
   const [area, setArea] = useState('');
   const [dias, setDias] = useState('');
-  const [tipo, setTipo] = useState('');
+  const [tipo, setTipo] = useState('Casa');
+  const [erro, setErro] = useState('');
+  const [carregando, setCarregando] = useState(false);
+  const [criada, setCriada] = useState<Obra | null>(null);
 
   const handleCriarObra = async () => {
-  if (
-    nome.trim() === '' ||
-    area.trim() === '' ||
-    dias.trim() === '' ||
-    tipo.trim() === ''
-  ) {
-    alert('Preencha todos os campos.');
-    return;
-  }
-
-  const areaNum = Number(area);
-  const diasNum = Number(dias);
-
-  if (
-    Number.isNaN(areaNum) ||
-    Number.isNaN(diasNum) ||
-    areaNum <= 0 ||
-    diasNum <= 0
-  ) {
-    alert('Área e dias devem ser números maiores que zero.');
-    return;
-  }
-
-  try {
-    await novaObras({
-      nome,
-      metragem: areaNum,
-      dias: diasNum,
-      tipoProjeto: tipo,
-    });
-
-    alert('Projeto criado com sucesso!');
-
-    router.push({
-      pathname: '/Material',
-      params: {
-        nome,
-        area: areaNum,
+    const areaNum = Number(area.replace(',', '.'));
+    const diasNum = Number(dias);
+    if (!nome.trim() || !area || !dias) {
+      setErro('Preencha nome, área e prazo.');
+      return;
+    }
+    if (!(areaNum > 0) || !Number.isInteger(diasNum) || diasNum <= 0) {
+      setErro('Área e prazo devem ser números maiores que zero.');
+      return;
+    }
+    setErro('');
+    setCarregando(true);
+    try {
+      const obra = await criarObra({
+        nome: nome.trim(),
+        metragem: Math.round(areaNum),
         dias: diasNum,
-        tipo,
-      },
-    });
+        tipoProjeto: tipo,
+      });
+      definirSessao({ obra });
+      setCriada(obra);
+    } catch (e) {
+      setErro(e instanceof ErroApi ? e.message : 'Erro ao salvar a obra.');
+    } finally {
+      setCarregando(false);
+    }
+  };
 
-  } catch (error) {
-    console.error(error);
-    alert('Erro ao salvar obra.');
+  if (criada) {
+    const compartilhar = () =>
+      Share.share({
+        message:
+          `Obra "${criada.nome}" no ObraSync\n\n` +
+          `Mestre de obras: use o código ${criada.codigoMestre}\n` +
+          `Cliente: use o código ${criada.codigoCliente}`,
+      });
+    return (
+      <Tela titulo="Obra criada">
+        <Text style={[fonte.titulo, { marginBottom: espaco.sm }]}>{criada.nome}</Text>
+        <Text style={[fonte.legenda, { marginBottom: espaco.lg }]}>
+          Envie estes códigos para quem vai participar da obra. Eles entram no app com o código, sem precisar de conta.
+        </Text>
+        <Codigo rotulo="Mestre de obras" codigo={criada.codigoMestre} cor={cores.primaria} />
+        <Codigo rotulo="Cliente" codigo={criada.codigoCliente} cor={cores.sucesso} />
+        <Botao titulo="Compartilhar códigos" icone="share-social-outline" variante="secundario" onPress={compartilhar} />
+        <Botao titulo="Ir para a obra" icone="arrow-forward" onPress={() => router.replace('/ArquitetoHome')} />
+      </Tela>
+    );
   }
-};
 
   return (
-    
-    <View style={styles.container}>
-      <View style={styles.header}>
-                   <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-                     <Text style={styles.backText} >←</Text>
-                   </TouchableOpacity>
-                   </View>
-      <Text style={styles.title}>Oque Voce Deseja Criar?</Text>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <Tela voltar titulo="Nova obra">
+        <Campo rotulo="Nome da obra" placeholder="Ex: Casa da Praia" value={nome} onChangeText={setNome} />
+        <View style={{ flexDirection: 'row', gap: espaco.md }}>
+          <View style={{ flex: 1 }}>
+            <Campo rotulo="Área (m²)" placeholder="120" keyboardType="numeric" value={area} onChangeText={setArea} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Campo rotulo="Prazo (dias)" placeholder="180" keyboardType="number-pad" value={dias} onChangeText={setDias} />
+          </View>
+        </View>
+        <Text style={[fonte.corpo, { fontWeight: '600', marginBottom: 6 }]}>Tipo de projeto</Text>
+        <Opcoes opcoes={TIPOS} valor={tipo} onChange={setTipo} />
+        {erro ? <Text style={{ color: cores.perigo, marginBottom: espaco.sm }}>{erro}</Text> : null}
+        <Botao titulo="Criar obra" icone="checkmark-circle-outline" onPress={handleCriarObra} carregando={carregando} />
+      </Tela>
+    </KeyboardAvoidingView>
+  );
+}
 
-      <TextInput
-        style={styles.input}
-        placeholder="Ex: Casa da Praia"
-        value={nome}
-        onChangeText={setNome}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Ex: 120"
-        keyboardType="numeric"
-        value={area}
-        onChangeText={setArea}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Ex: 180"
-        keyboardType="numeric"
-        value={dias}
-        onChangeText={setDias}
-      />
-
-      <Text style={styles.subtitle}>Tipo de Projeto</Text>
-      {['Casa', 'Edifício', 'Projeto Diferente'].map((item) => (
-        <TouchableOpacity
-          key={item}
-          style={[styles.option, tipo === item && styles.optionSelected]}
-          onPress={() => setTipo(item)}
-        >
-          <Text style={styles.optionText}>{item}</Text>
-        </TouchableOpacity>
-      ))}
-
-      <TouchableOpacity style={styles.button} onPress={handleCriarObra}>
-        <Text style={styles.buttonText}>Criar Obra</Text>
-      </TouchableOpacity>
-    </View>
+function Codigo({ rotulo, codigo, cor }: { rotulo: string; codigo?: string; cor: string }) {
+  return (
+    <Cartao estilo={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <Text style={fonte.corpo}>{rotulo}</Text>
+      <View style={[styles.codigo, { borderColor: cor }]}>
+        <Text selectable style={[styles.codigoTexto, { color: cor }]}>
+          {codigo ?? '—'}
+        </Text>
+      </View>
+    </Cartao>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#e6f2ff',
-    padding: 20,
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    marginBottom: 20,
-    textAlign: 'center',
-    color: '#003366',
-  },
-  input: {
-    backgroundColor: '#949796',
-    color: '#545151',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#0d0a0a',
-    paddingHorizontal: 10,
-    marginBottom: 15,
-    height: 40,
-  },
-  subtitle: {
-    fontSize: 18,
-    marginBottom: 10,
-    fontWeight: '600',
-  },
-  option: {
-    backgroundColor: '#fff',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#ccc',
-    padding: 10,
-    marginBottom: 10,
-  },
-  optionSelected: {
-    borderColor: '#0066cc',
-    backgroundColor: '#cce6ff',
-  },
-  optionText: {
-    fontSize: 16,
-  },
-  button: {
-    backgroundColor: '#0066cc',
-    borderRadius: 8,
-    padding: 12,
-    marginTop: 20,
-  },
-  buttonText: {
-    color: '#fff',
-    textAlign: 'center',
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-    header: {
-
-    alignItems: 'center',
-    
-    paddingHorizontal: 10,
-    paddingVertical: 15,
-    borderRadius: 8,
-    marginBottom: 20,
-    padding: 10,
-    height: 100,
-    width: 200,
-
-  },
-  backButton: {
-    padding: 5,
-    borderRadius: 5,
-    marginEnd: 'auto',
-
-  },
-  backText: {
-    color: '#060202',
-    fontSize: 20,
-    fontWeight: 'bold',
-    alignSelf: 'center',
-    
-  },
+  codigo: { borderWidth: 2, borderRadius: raio.sm, paddingHorizontal: espaco.md, paddingVertical: 6 },
+  codigoTexto: { fontSize: 20, fontWeight: '800', letterSpacing: 2 },
 });
