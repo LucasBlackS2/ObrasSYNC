@@ -8,13 +8,10 @@ export default function ConfirmarCodigo() {
 
   const handleConfirmar = () => {
     if (codigo.trim() === "1234") {
-      alert("Código correto. Redirecionando...");
-      router.push("./Cliente");
-    }   
-    else (codigo.trim() != "1234"); { 
-      alert("Código incorreto. Tente novamente.");
-      router.push("../Home/TelaError");
-    } return;
+      router.replace("/componentes/cliente/Cliente");
+      return;
+    }
+    alert("Código incorreto. Tente novamente.");
   };
 
   return (

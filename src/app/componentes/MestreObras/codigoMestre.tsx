@@ -7,15 +7,11 @@ export default function ConfirmarCodigo() {
   const [codigo, setCodigo] = useState('');
 
   const handleConfirmar = () => {
-    if (codigo.trim() == "4321") {
-      alert("Código correto. Redirecionando...");
-      router.navigate("../cliente/Cliente");
-    }
-    else (codigo.trim() != "4321"); { 
-      alert("Código incorreto. Tente novamente.");
-      router.navigate("../Home/TelaError");
+    if (codigo.trim() === "4321") {
+      router.replace("/componentes/MestreObras/Mestre");
       return;
     }
+    alert("Código incorreto. Tente novamente.");
   };
 
   return (
