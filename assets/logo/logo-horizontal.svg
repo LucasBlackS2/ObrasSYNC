@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1340 360">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8A3D"/><stop offset="1" stop-color="#E4570F"/></linearGradient></defs>
+  <rect x="20" y="20" width="320" height="320" rx="72" fill="url(#g)"/>
+  <g transform="translate(52 40) scale(0.5)">
+    <path d="M256 92 L408 206 Q418 214 418 227 V352 Q418 378 392 378 H232 L170 432 Q160 440 160 427 V378 H120 Q94 378 94 352 V227 Q94 214 104 206 Z" fill="#FFFFFF"/>
+    <g fill="#F26B1D"><rect x="150" y="252" width="96" height="34" rx="7"/><rect x="266" y="252" width="96" height="34" rx="7"/><rect x="150" y="302" width="44" height="34" rx="7"/><rect x="208" y="302" width="96" height="34" rx="7"/><rect x="318" y="302" width="44" height="34" rx="7"/></g>
+    <circle cx="256" cy="178" r="20" fill="#1F2A37"/>
+  </g>
+  <text x="390" y="215" font-family="DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="128" fill="#1F2A37">Obra<tspan fill="#F26B1D">Sync</tspan></text>
+  <text x="394" y="280" font-family="DejaVu Sans, Arial, sans-serif" font-size="38" fill="#5B6675">Arquiteto, mestre e cliente na mesma obra</text>
+</svg>
