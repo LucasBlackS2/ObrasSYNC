@@ -1,91 +1,85 @@
+import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
-import { router } from 'expo-router';
+import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
+import { enviarMensagem, ErroApi } from '../../../ui/api';
+import { Botao, Campo, Opcoes, Tela } from '../../../ui/componentes';
+import { useSessao } from '../../../ui/sessao';
+import { cores, espaco, fonte } from '../../../ui/theme';
 
+const URGENCIAS = [
+  { valor: 'Normal', rotulo: 'Normal' },
+  { valor: 'Para esta semana', rotulo: 'Esta semana' },
+  { valor: 'URGENTE', rotulo: 'Urgente' },
+];
+
+// Pedido de material do mestre de obras: vai direto para o mural da obra.
 export default function SolicitarMaterial() {
-  const [nome, setNome] = useState('');
+  const router = useRouter();
+  const { obra, nome, papel } = useSessao();
   const [material, setMaterial] = useState('');
   const [quantidade, setQuantidade] = useState('');
   const [unidade, setUnidade] = useState('');
   const [preco, setPreco] = useState('');
+  const [urgencia, setUrgencia] = useState('Normal');
+  const [obs, setObs] = useState('');
+  const [erro, setErro] = useState('');
+  const [enviando, setEnviando] = useState(false);
 
-  const handleEnviar = () => {
-    alert(`Solicitação enviada!\nNome: ${nome}\nMaterial: ${material}\nQtd: ${quantidade} ${unidade}\nPreço Unitário: R$ ${preco}`);
+  const handleEnviar = async () => {
+    if (!obra || !papel) {
+      setErro('Entre numa obra primeiro.');
+      return;
+    }
+    if (!material.trim() || !quantidade.trim()) {
+      setErro('Informe o material e a quantidade.');
+      return;
+    }
+    const partes = [
+      `${quantidade.trim()} ${unidade.trim()} de ${material.trim()}`.replace(/\s+/g, ' '),
+      preco.trim() ? `Preço estimado: R$ ${preco.trim()} cada` : '',
+      `Urgência: ${urgencia}`,
+      obs.trim() ? `Obs.: ${obs.trim()}` : '',
+    ].filter(Boolean);
+    setErro('');
+    setEnviando(true);
+    try {
+      await enviarMensagem({
+        obraId: obra.id,
+        autorNome: nome || 'Mestre de obras',
+        papel,
+        tipo: 'PEDIDO_MATERIAL',
+        texto: partes.join('\n'),
+      });
+      router.replace('/obra-mural');
+    } catch (e) {
+      setErro(e instanceof ErroApi ? e.message : 'Não foi possível enviar o pedido.');
+    } finally {
+      setEnviando(false);
+    }
   };
 
   return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.header}>Área dos Funcionários</Text>
-      <Text style={styles.subheader}>Gerenciar Materiais</Text>
-
-      <Text style={styles.title}>Solicitar Material</Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Ex: João Silva"
-        value={nome}
-        onChangeText={setNome}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Ex: Areia Fina"
-        value={material}
-        onChangeText={setMaterial}
-      />
-
-      <View style={styles.row}>
-        <TextInput
-          style={[styles.input, styles.halfInput]}
-          placeholder="Ex: 10"
-          keyboardType="numeric"
-          value={quantidade}
-          onChangeText={setQuantidade}
-        />
-        <TextInput
-          style={[styles.input, styles.halfInput]}
-          placeholder="Ex: m³, kg, unid"
-          value={unidade}
-          onChangeText={setUnidade}
-        />
-      </View>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Ex: 85.00"
-        keyboardType="numeric"
-        value={preco}
-        onChangeText={setPreco}
-      />
-
-      <TouchableOpacity style={styles.button} onPress={handleEnviar}>
-        <Text style={styles.buttonText}>Enviar Solicitação</Text>
-      </TouchableOpacity>
-    </ScrollView>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <Tela voltar titulo="Pedir material">
+        <Text style={[fonte.legenda, { marginBottom: espaco.lg }]}>
+          O pedido aparece no mural da obra para o arquiteto, que pode marcar como resolvido quando comprar.
+        </Text>
+        <Campo rotulo="Material" placeholder="Ex: Areia fina" value={material} onChangeText={setMaterial} />
+        <View style={{ flexDirection: 'row', gap: espaco.md }}>
+          <View style={{ flex: 1 }}>
+            <Campo rotulo="Quantidade" placeholder="10" keyboardType="decimal-pad" value={quantidade} onChangeText={setQuantidade} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Campo rotulo="Unidade" placeholder="m³, kg, saco" value={unidade} onChangeText={setUnidade} />
+          </View>
+        </View>
+        <Campo rotulo="Preço por unidade (opcional)" placeholder="85,00" keyboardType="decimal-pad" value={preco} onChangeText={setPreco} />
+        <Text style={[fonte.corpo, { fontWeight: '600', marginBottom: 6 }]}>Urgência</Text>
+        <Opcoes opcoes={URGENCIAS} valor={urgencia} onChange={setUrgencia} />
+        <Campo rotulo="Observação (opcional)" placeholder="Ex: entregar pelo portão dos fundos" value={obs} onChangeText={setObs} multiline />
+        {erro ? <Text style={{ color: cores.perigo, marginBottom: espaco.sm }}>{erro}</Text> : null}
+        <Botao titulo="Enviar pedido" icone="send-outline" onPress={handleEnviar} carregando={enviando} />
+      </Tela>
+    </KeyboardAvoidingView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff8e6', padding: 20 },
-  header: { fontSize: 22, fontWeight: 'bold', color: '#d35400' },
-  subheader: { fontSize: 14, color: '#888', marginBottom: 20 },
-  title: { fontSize: 18, fontWeight: 'bold', marginBottom: 10 },
-  input: {
-    backgroundColor: '#fff',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#ccc',
-    paddingHorizontal: 10,
-    marginBottom: 15,
-    height: 40,
-  },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
-  halfInput: { width: '48%' },
-  button: {
-    backgroundColor: '#f39c12',
-    padding: 12,
-    borderRadius: 8,
-    marginTop: 10,
-  },
-  buttonText: { color: '#fff', textAlign: 'center', fontWeight: 'bold', fontSize: 16 },
-});
