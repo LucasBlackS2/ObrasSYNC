@@ -1,50 +1,31 @@
-# Welcome to your Expo app 👋
+<p align="center"><img src="assets/images/logo-horizontal.png" alt="ObraSync" width="520"></p>
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+# ObraSync
 
-## Get started
+App (Expo / React Native) que junta **arquiteto**, **mestre de obras** e **cliente** na mesma obra.
 
-1. Install dependencies
+## O que o app faz
 
-   ```bash
-   npm install
-   ```
+- **Arquiteto** entra com email e senha, cria obras e recebe dois códigos de acesso: um para o mestre de obras e outro para o cliente.
+- **Mestre de obras** e **cliente** entram só com o nome e o código da obra, sem precisar de conta.
+- **Mural da obra**: mensagens, avisos, dúvidas e pedidos de material. Dúvidas e pedidos podem ser marcados como resolvidos.
+- **Materiais**: valores por fase, com marcação de comprado e instalado e totais da obra.
+- **Cronograma**: 9 etapas em linha do tempo. Arquiteto e mestre marcam, cliente acompanha.
+- **Equipe**: cadastro de funcionários.
 
-2. Start the app
+## Como rodar
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+1. Suba o back-end (repositório `Back-End`, pasta `cadastro`) na porta 8080.
+2. Ajuste o IP do back-end em `src/config.js` (IP do computador na rede Wi-Fi, ou `http://10.0.2.2:8080` no emulador Android).
+3. Instale e rode:
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Estrutura
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- `src/app/` – telas (rotas do expo-router)
+- `src/ui/` – tema, componentes visuais, API, sessão, mural, materiais, cronograma e painel
+- `assets/` – logo e ícones (`assets/logo/*.svg` são os originais)
