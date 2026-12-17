@@ -3,8 +3,8 @@ import React, { useState } from 'react';
 import { Button, Dimensions, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ProgressChart } from 'react-native-chart-kit';
 
-const router = useRouter();
 export default function CronogramaScreen() {
+  const router = useRouter();
   const [step, setStep] = useState(0);
   const [progress, setProgress] = useState(Array(9).fill(0));
 

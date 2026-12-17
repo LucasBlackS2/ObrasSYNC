@@ -5,9 +5,11 @@ import { cores } from '../../ui/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
-const icone =
-  (nome: IconName) =>
-  ({ color, size }: { color: string; size: number }) => <Ionicons name={nome} size={size} color={color} />;
+function icone(nome: IconName) {
+  return function TabIcone({ color, size }: { color: string; size: number }) {
+    return <Ionicons name={nome} size={size} color={color} />;
+  };
+}
 
 export default function TabLayout() {
   return (
