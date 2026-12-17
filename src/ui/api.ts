@@ -1,6 +1,6 @@
 // Todas as chamadas ao back-end do ObraSync num só lugar.
-// O endereço do servidor fica em src/app/services/config.js.
-import { API_BASE_URL } from '../app/services/config';
+// O endereço do servidor fica em src/config.js.
+import { API_BASE_URL } from '../config';
 import type { Obra } from './sessao';
 import type { Papel } from './theme';
 

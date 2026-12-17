@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Alert, FlatList, Image, StyleSheet, Text, View } from "react-native";
+import { API_BASE_URL } from "../../../config";
 
 
 interface Funcionario {
