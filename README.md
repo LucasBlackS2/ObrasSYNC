@@ -29,3 +29,11 @@ npx expo start
 - `src/app/` – telas (rotas do expo-router)
 - `src/ui/` – tema, componentes visuais, API, sessão, mural, materiais, cronograma e painel
 - `assets/` – logo e ícones (`assets/logo/*.svg` são os originais)
+
+## Atalho do app (Android, iOS e computador)
+
+- **App nativo:** `npx expo run:android` ou um build do EAS instala o ObraSync com o ícone novo (ícone adaptável no Android).
+- **Versão web como atalho:** rode `npx expo start --web` (ou publique com `npx expo export --platform web`) e abra no navegador:
+  - **Android (Chrome):** menu ⋮ → *Instalar app* / *Adicionar à tela inicial*.
+  - **iPhone (Safari):** botão Compartilhar → *Adicionar à Tela de Início*.
+  - **Computador (Chrome/Edge):** ícone de instalar na barra de endereço → *Instalar ObraSync*. Abre em janela própria, com atalhos para o Mural e o Diário.
