@@ -33,6 +33,7 @@ export default function GerenciarObra() {
     <Painel
       atalhos={[
         { titulo: 'Mural da obra', icone: 'chatbubbles-outline', rota: '/Mural' },
+        { titulo: 'Diário com fotos', icone: 'camera-outline', rota: '/Diario' },
         { titulo: 'Materiais', icone: 'cube-outline', rota: '/Material' },
         { titulo: 'Cronograma', icone: 'calendar-outline', rota: '/Cronograma' },
         { titulo: 'Novo funcionário', icone: 'person-add-outline', rota: '/componentes/Arquiteto/CadastroFuncionatio' },

@@ -23,6 +23,7 @@ export default function TabLayout() {
     >
       <Tabs.Screen name="ArquitetoHome" options={{ title: 'Painel', tabBarIcon: icone('grid-outline') }} />
       <Tabs.Screen name="Mural" options={{ title: 'Mural', tabBarIcon: icone('chatbubbles-outline') }} />
+      <Tabs.Screen name="Diario" options={{ title: 'Diário', tabBarIcon: icone('camera-outline') }} />
       <Tabs.Screen name="Material" options={{ title: 'Materiais', tabBarIcon: icone('cube-outline') }} />
       <Tabs.Screen name="Cronograma" options={{ title: 'Cronograma', tabBarIcon: icone('calendar-outline') }} />
     </Tabs>

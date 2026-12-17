@@ -92,6 +92,7 @@ export type Material = {
   precoUnitario: number;
   comprado?: boolean | null;
   instalado?: boolean | null;
+  quantidadeUsada?: number | null;
 };
 
 export async function listarMateriais() {
@@ -146,4 +147,28 @@ export async function enviarMensagem(m: Pick<Mensagem, 'obraId' | 'autorNome' | 
 
 export async function marcarResolvida(id: number, resolvida: boolean) {
   return req<Mensagem>(`/mensagens/${id}/resolvida`, { method: 'PUT', body: corpo({ resolvida }) });
+}
+
+// ---------- Diário de obra ----------
+export type RegistroDiario = {
+  id: number;
+  obraId: number;
+  autorNome: string;
+  papel: Papel;
+  texto: string;
+  etapa?: string | null;
+  foto?: string | null; // data URI
+  criadoEm: string;
+};
+
+export async function listarDiario(obraId: number) {
+  return req<RegistroDiario[]>(`/diario?obraId=${obraId}`);
+}
+
+export async function criarRegistroDiario(r: Omit<RegistroDiario, 'id' | 'criadoEm'>) {
+  return req<RegistroDiario>('/diario', { method: 'POST', body: corpo(r) });
+}
+
+export async function excluirRegistroDiario(id: number) {
+  return req<void>(`/diario/${id}`, { method: 'DELETE' });
 }
