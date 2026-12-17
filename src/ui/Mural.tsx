@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { enviarMensagem, ErroApi, listarMensagens, marcarResolvida, Mensagem, TipoMensagem } from './api';
 import { Vazio } from './componentes';
+import ResumoObra from './ResumoObra';
 import { useSessao } from './sessao';
 import { cores, espaco, fonte, papeis, raio } from './theme';
 
@@ -127,6 +128,8 @@ export default function Mural() {
           </Pressable>
         ))}
       </View>
+
+      {papel === 'CLIENTE' && <ResumoObra />}
 
       {erro ? <Text style={styles.erro}>{erro}</Text> : null}
 
