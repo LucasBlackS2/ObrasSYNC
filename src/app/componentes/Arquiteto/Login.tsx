@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { loginUsuario } from "../../services/api";
 export interface LoginProps {}
@@ -8,7 +8,7 @@ export default function Login() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
-  let tentativasLogin = 0;
+  const tentativasLogin = useRef(0);
 
 const handleLogin = async () => {
   if (!email || !senha) {
@@ -22,19 +22,19 @@ const handleLogin = async () => {
     if (data.success) {
       alert(data.message);
       router.push("/ArquitetoHome");
-      tentativasLogin = 0; // zera tentativas em caso de sucesso
+      tentativasLogin.current = 0; // zera tentativas em caso de sucesso
     } else {
       alert(data.message || "Email ou senha inválidos");
-      tentativasLogin++;
-      if (tentativasLogin >= 3) {
+      tentativasLogin.current++;
+      if (tentativasLogin.current >= 3) {
         router.push("/componentes/Home/TelaError"); // redireciona após 3 falhas
       }
     }
   } catch (error) {
     console.error(error);
     alert("Erro de conexão com o servidor");
-    tentativasLogin++;
-    if (tentativasLogin >= 3) {
+    tentativasLogin.current++;
+    if (tentativasLogin.current >= 3) {
       router.push("/componentes/Home/TelaError"); // redireciona após 3 falhas
     }
   }
