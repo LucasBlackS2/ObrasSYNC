@@ -4,6 +4,7 @@ import React from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BarraProgresso, Botao, Cartao, Indicador, Secao, Vazio } from './componentes';
+import { FotosRecentes } from './ResumoObra';
 import { useResumo } from './resumo';
 import { sair, useSessao } from './sessao';
 import { cores, espaco, fonte, formatarReaisCurto, papeis, raio, sombra } from './theme';
@@ -85,6 +86,16 @@ export default function Painel({ atalhos, extra }: { atalhos: Atalho[]; extra?: 
                 {resumo.etapas.filter((e) => e.concluida).length} de {resumo.etapas.length} etapas concluídas
               </Text>
             </Cartao>
+            {resumo.progressoEtapas === 100 && (
+              <Pressable onPress={() => router.push('/obra-orcamento' as any)} style={styles.concluida}>
+                <Ionicons name="trophy-outline" size={22} color={cores.sucesso} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[fonte.corpo, { fontWeight: '800' }]}>Obra concluída!</Text>
+                  <Text style={fonte.legenda}>Toque para ver o orçamento final</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color={cores.sucesso} />
+              </Pressable>
+            )}
             <View style={{ flexDirection: 'row', gap: espaco.sm }}>
               <Indicador rotulo="Orçado" valor={formatarReaisCurto(resumo.totalMateriais)} icone="wallet-outline" />
               <Indicador rotulo="Comprado" valor={formatarReaisCurto(resumo.totalComprado)} icone="cart-outline" />
@@ -109,6 +120,13 @@ export default function Painel({ atalhos, extra }: { atalhos: Atalho[]; extra?: 
             </Pressable>
           ))}
         </View>
+
+        {resumo && resumo.diario.some((d) => d.foto) && (
+          <>
+            <Secao titulo="Fotos recentes da obra" />
+            <FotosRecentes fotos={resumo.diario} rota={papel === 'ARQUITETO' ? '/Diario' : '/obra-diario'} />
+          </>
+        )}
 
         {ultimosAvisos.length > 0 && (
           <>
@@ -195,6 +213,15 @@ const styles = StyleSheet.create({
     backgroundColor: cores.primariaClara,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  concluida: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espaco.md,
+    backgroundColor: cores.sucessoClaro,
+    borderRadius: raio.lg,
+    padding: espaco.lg,
+    marginBottom: espaco.md,
   },
   atalhoTexto: { fontSize: 15, fontWeight: '700', color: cores.texto },
 });

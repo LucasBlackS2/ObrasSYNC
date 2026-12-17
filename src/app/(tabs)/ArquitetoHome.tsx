@@ -36,6 +36,7 @@ export default function GerenciarObra() {
         { titulo: 'Diário com fotos', icone: 'camera-outline', rota: '/Diario' },
         { titulo: 'Materiais', icone: 'cube-outline', rota: '/Material' },
         { titulo: 'Cronograma', icone: 'calendar-outline', rota: '/Cronograma' },
+        { titulo: 'Orçamento', icone: 'document-text-outline', rota: '/obra-orcamento' },
         { titulo: 'Novo funcionário', icone: 'person-add-outline', rota: '/componentes/Arquiteto/CadastroFuncionatio' },
       ]}
       extra={
