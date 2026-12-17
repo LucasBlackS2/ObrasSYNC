@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BarraProgresso, Botao, Cartao, Indicador, Secao, Vazio } from './componentes';
 import { useResumo } from './resumo';
 import { sair, useSessao } from './sessao';
-import { cores, espaco, fonte, formatarReais, papeis, raio, sombra } from './theme';
+import { cores, espaco, fonte, formatarReais, formatarReaisCurto, papeis, raio, sombra } from './theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 export type Atalho = { titulo: string; icone: IconName; rota: string; destaque?: string };
@@ -86,8 +86,8 @@ export default function Painel({ atalhos, extra }: { atalhos: Atalho[]; extra?: 
               </Text>
             </Cartao>
             <View style={{ flexDirection: 'row', gap: espaco.sm }}>
-              <Indicador rotulo="Orçado" valor={formatarReais(resumo.totalMateriais)} icone="wallet-outline" />
-              <Indicador rotulo="Comprado" valor={formatarReais(resumo.totalComprado)} icone="cart-outline" />
+              <Indicador rotulo="Orçado" valor={formatarReaisCurto(resumo.totalMateriais)} icone="wallet-outline" />
+              <Indicador rotulo="Comprado" valor={formatarReaisCurto(resumo.totalComprado)} icone="cart-outline" />
               <Indicador rotulo="Pendências" valor={String(resumo.pendencias)} icone="alert-circle-outline" />
             </View>
           </>

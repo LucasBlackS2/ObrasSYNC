@@ -49,3 +49,12 @@ export const papeis: Record<Papel, { nome: string; cor: string; corClara: string
 export function formatarReais(valor: number) {
   return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
+
+// Valor curto para cartões pequenos: R$ 950, R$ 4,9 mil, R$ 1,2 mi.
+export function formatarReaisCurto(valor: number) {
+  const abs = Math.abs(valor);
+  const fmt = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  if (abs >= 1_000_000) return `R$ ${fmt(valor / 1_000_000)} mi`;
+  if (abs >= 10_000) return `R$ ${fmt(valor / 1_000)} mil`;
+  return formatarReais(valor).replace(/,00$/, '');
+}

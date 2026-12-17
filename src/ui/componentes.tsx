@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
   barra: { height: 10, backgroundColor: cores.borda, borderRadius: raio.pill, overflow: 'hidden' },
   barraCheia: { height: '100%', borderRadius: raio.pill },
   indicador: { flex: 1, padding: espaco.md, alignItems: 'flex-start', gap: 2 },
-  indicadorValor: { fontSize: 17, fontWeight: '800', color: cores.texto },
+  indicadorValor: { fontSize: 15, fontWeight: '800', color: cores.texto },
   vazio: { alignItems: 'center', padding: espaco.xl },
   secao: {
     flexDirection: 'row',

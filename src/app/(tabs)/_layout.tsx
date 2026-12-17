@@ -18,8 +18,7 @@ export default function TabLayout() {
         headerShown: false,
         tabBarActiveTintColor: cores.primaria,
         tabBarInactiveTintColor: '#9AA3AF',
-        tabBarStyle: { borderTopColor: cores.borda, height: 62, paddingBottom: 8, paddingTop: 6 },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
+        tabBarStyle: { borderTopColor: cores.borda },
       }}
     >
       <Tabs.Screen name="ArquitetoHome" options={{ title: 'Painel', tabBarIcon: icone('grid-outline') }} />

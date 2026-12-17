@@ -5,7 +5,7 @@ import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleS
 import { atualizarMaterial, cadastrarMaterial, ErroApi, excluirMaterial, listarMateriais, Material } from './api';
 import { Botao, Campo, Cartao, Indicador, Opcoes, Secao, Vazio } from './componentes';
 import { useSessao } from './sessao';
-import { cores, espaco, fonte, formatarReais, raio } from './theme';
+import { cores, espaco, fonte, formatarReais, formatarReaisCurto, raio } from './theme';
 
 const FASES = [
   { valor: '1 - Base', rotulo: 'Base' },
@@ -128,13 +128,13 @@ export default function MateriaisObra() {
       refreshControl={<RefreshControl refreshing={false} onRefresh={carregar} />}
     >
       <View style={{ flexDirection: 'row', gap: espaco.sm }}>
-        <Indicador rotulo="Total" valor={formatarReais(soma(materiais))} icone="wallet-outline" />
+        <Indicador rotulo="Total" valor={formatarReaisCurto(soma(materiais))} icone="wallet-outline" />
         <Indicador
           rotulo="Comprado"
-          valor={formatarReais(soma(materiais.filter((m) => m.comprado || m.instalado)))}
+          valor={formatarReaisCurto(soma(materiais.filter((m) => m.comprado || m.instalado)))}
           icone="cart-outline"
         />
-        <Indicador rotulo="Instalado" valor={formatarReais(soma(materiais.filter((m) => m.instalado)))} icone="hammer-outline" />
+        <Indicador rotulo="Instalado" valor={formatarReaisCurto(soma(materiais.filter((m) => m.instalado)))} icone="hammer-outline" />
       </View>
 
       {podeEditar &&
