@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { atualizarMaterial, ErroApi, Material } from './api';
 import { avisar } from './confirmar';
 import { linhaDe, nomeFase } from './orcamento';
-import { cores, espaco, formatarReais, raio } from './theme';
+import { cores, formatarReais, raio } from './theme';
 
 const COLUNAS = [
   { titulo: 'Material', largura: 170 },
