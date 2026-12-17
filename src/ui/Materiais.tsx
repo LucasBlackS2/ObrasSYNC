@@ -1,24 +1,24 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { avisar, confirmar } from './confirmar';
 import { atualizarMaterial, cadastrarMaterial, ErroApi, excluirMaterial, listarMateriais, Material } from './api';
 import { Botao, Campo, Cartao, Indicador, Opcoes, Secao, Vazio } from './componentes';
+import { compartilharTexto } from './compartilhar';
+import { calcularOrcamento, FASES, planilhaCsv } from './orcamento';
+import Planilha from './Planilha';
 import { useSessao } from './sessao';
 import { cores, espaco, fonte, formatarReais, formatarReaisCurto, raio } from './theme';
 
-const FASES = [
-  { valor: '1 - Base', rotulo: 'Base' },
-  { valor: '2 - Estrutura', rotulo: 'Estrutura' },
-  { valor: '3 - Acabamento', rotulo: 'Acabamento' },
-];
 const UNIDADES = ['unid', 'saco', 'm²', 'm³', 'kg', 'm', 'L'].map((u) => ({ valor: u, rotulo: u }));
 type FiltroFase = 'TODAS' | string;
 
 // Lista de materiais com valores. Arquiteto e mestre cadastram e marcam comprado/instalado.
 export default function MateriaisObra() {
+  const router = useRouter();
   const { papel } = useSessao();
+  const [modo, setModo] = useState<'LISTA' | 'PLANILHA'>('LISTA');
   const podeEditar = papel === 'ARQUITETO' || papel === 'MESTRE';
   const [materiais, setMateriais] = useState<Material[]>([]);
   const [carregando, setCarregando] = useState(true);
@@ -158,7 +158,19 @@ export default function MateriaisObra() {
           <Botao titulo="Adicionar material" icone="add-circle-outline" onPress={() => setMostrarForm(true)} estilo={{ marginTop: espaco.sm }} />
         ))}
 
-      <Secao titulo={`Materiais (${visiveis.length})`} />
+      <Secao
+        titulo={`Materiais (${visiveis.length})`}
+        acao={
+          <Opcoes
+            opcoes={[
+              { valor: 'LISTA', rotulo: 'Lista' },
+              { valor: 'PLANILHA', rotulo: 'Planilha' },
+            ]}
+            valor={modo}
+            onChange={setModo}
+          />
+        }
+      />
       <Opcoes
         opcoes={[{ valor: 'TODAS', rotulo: 'Todas' }, ...FASES]}
         valor={filtro}
@@ -171,6 +183,27 @@ export default function MateriaisObra() {
         <Vazio icone="cloud-offline-outline" titulo="Não deu para carregar" texto={erroLista} />
       ) : visiveis.length === 0 ? (
         <Vazio icone="cube-outline" titulo="Nenhum material" texto="Adicione materiais com valores para acompanhar os gastos." />
+      ) : modo === 'PLANILHA' ? (
+        <>
+          <Text style={[fonte.legenda, { marginBottom: espaco.sm }]}>
+            {podeEditar ? 'Ajuste quanto já foi usado de cada material. Arraste para o lado para ver todas as colunas.' : 'Arraste para o lado para ver todas as colunas.'}
+          </Text>
+          <Planilha
+            materiais={visiveis}
+            podeEditar={podeEditar}
+            onAtualizar={(m) => setMateriais((l) => l.map((x) => (x.id === m.id ? m : x)))}
+          />
+          <View style={{ flexDirection: 'row', gap: espaco.sm, marginTop: espaco.md }}>
+            <Botao
+              titulo="Exportar CSV"
+              icone="download-outline"
+              variante="secundario"
+              estilo={{ flex: 1 }}
+              onPress={() => compartilharTexto('Planilha de materiais', planilhaCsv(calcularOrcamento(visiveis)))}
+            />
+            <Botao titulo="Orçamento" icone="document-text-outline" estilo={{ flex: 1 }} onPress={() => router.push('/obra-orcamento' as any)} />
+          </View>
+        </>
       ) : (
         visiveis.map((m) => (
           <Cartao key={m.id} estilo={{ padding: espaco.md }}>
