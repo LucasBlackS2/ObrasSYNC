@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BarraProgresso, Botao, Cartao, Indicador, Secao, Vazio } from './componentes';
 import { useResumo } from './resumo';
 import { sair, useSessao } from './sessao';
-import { cores, espaco, fonte, formatarReais, formatarReaisCurto, papeis, raio, sombra } from './theme';
+import { cores, espaco, fonte, formatarReaisCurto, papeis, raio, sombra } from './theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 export type Atalho = { titulo: string; icone: IconName; rota: string; destaque?: string };
