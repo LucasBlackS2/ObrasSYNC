@@ -1,127 +1,71 @@
-import { useRouter } from "expo-router";
-import React, { useState } from "react";
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { cadastrarUser } from "../services/cadastroApi";
+import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { KeyboardAvoidingView, Platform, Text } from 'react-native';
+import { cadastrarUsuario, entrar, ErroApi } from '../../ui/api';
+import { Botao, Campo, Tela } from '../../ui/componentes';
+import { definirSessao } from '../../ui/sessao';
+import { espaco, fonte } from '../../ui/theme';
 
 export default function Cadastro() {
   const router = useRouter();
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
+  const [erro, setErro] = useState('');
+  const [carregando, setCarregando] = useState(false);
 
- 
-const handleCadastro = async () => {
-
-  if (!nome || !email || !senha) {
-    alert("Preencha todos os campos");
-    return;
-  }
-
-
-  try {
-
-    const data = await cadastrarUser(
-      nome,
-      email,
-      senha
-    );
-
-    if (data.success) {
-
-      alert(data.message);
-
-      router.push("/componentes/Arquiteto/nova_obra");
-
-    } else {
-
-      alert(data.message || "Erro ao cadastrar");
+  const handleCadastro = async () => {
+    if (!nome.trim() || !email.trim() || !senha) {
+      setErro('Preencha todos os campos.');
+      return;
     }
-
-  } catch (error) {
-
-    console.error(error);
-
-    alert("Erro de conexão com o servidor");
-  }
-};
-
-
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+      setErro('Digite um email válido.');
+      return;
+    }
+    if (senha.length < 4) {
+      setErro('A senha precisa ter pelo menos 4 caracteres.');
+      return;
+    }
+    setErro('');
+    setCarregando(true);
+    try {
+      await cadastrarUsuario(nome.trim(), email.trim(), senha);
+      const login = await entrar(email.trim(), senha);
+      definirSessao({ nome: login.nome || nome.trim(), papel: 'ARQUITETO', obra: null });
+      router.replace('/componentes/Arquiteto/explorer');
+    } catch (e) {
+      setErro(e instanceof ErroApi ? e.message : 'Não foi possível cadastrar.');
+    } finally {
+      setCarregando(false);
+    }
+  };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Faça seu Cadastro</Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Nome Completo"
-        value={nome}
-        onChangeText={setNome}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        keyboardType="email-address"
-        value={email}
-        onChangeText={setEmail}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Senha"
-        secureTextEntry
-        value={senha}
-        onChangeText={setSenha}
-      />
-     
-
-      <TouchableOpacity
-        style={styles.button}
-        onPress={handleCadastro}
-      >
-        <Text style={styles.buttonText}>Registrar</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={styles.button} onPress={() => router.back()}>
-                 <Text style={styles.buttonText}>Voltar</Text>
-    </TouchableOpacity>
-    </View>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <Tela voltar titulo="Criar conta">
+        <Text style={[fonte.legenda, { marginBottom: espaco.lg }]}>
+          A conta é do arquiteto. O mestre de obras e o cliente entram depois com o código da obra.
+        </Text>
+        <Campo rotulo="Nome completo" placeholder="Seu nome" value={nome} onChangeText={setNome} />
+        <Campo
+          rotulo="Email"
+          placeholder="voce@email.com"
+          autoCapitalize="none"
+          keyboardType="email-address"
+          value={email}
+          onChangeText={setEmail}
+        />
+        <Campo
+          rotulo="Senha"
+          placeholder="Mínimo de 4 caracteres"
+          secureTextEntry
+          value={senha}
+          onChangeText={setSenha}
+          erro={erro}
+        />
+        <Botao titulo="Criar conta" icone="person-add-outline" onPress={handleCadastro} carregando={carregando} />
+      </Tela>
+    </KeyboardAvoidingView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 20,
-    justifyContent: 'center',
-    backgroundColor: '#f6f1f1',
-  },
-  title: {
-    fontSize: 24,
-    color:"#0f0303",
-    fontWeight: 'bold',
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  input: {
-    height: 50,
-    margin: 10,
-    padding: 10,
-    borderColor: "#151514",
-    textAlign: "center",
-    borderWidth: 1,
-    marginBottom: 15,
-    borderRadius: 5,
-    backgroundColor: "#726e6e",
-    color: "#0e0d0d",
-  },
-  button: {
-    backgroundColor: '#007AFF',
-    padding: 12,
-    borderRadius: 8,
-    alignItems: 'center',
-    margin:10,
-  },
-  buttonText: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-});
