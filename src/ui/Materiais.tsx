@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { avisar, confirmar } from './confirmar';
 import { atualizarMaterial, cadastrarMaterial, ErroApi, excluirMaterial, listarMateriais, Material } from './api';
 import { Botao, Campo, Cartao, Indicador, Opcoes, Secao, Vazio } from './componentes';
 import { useSessao } from './sessao';
@@ -97,26 +98,19 @@ export default function MateriaisObra() {
       setMateriais((l) => l.map((x) => (x.id === m.id ? atualizado : x)));
     } catch (e) {
       setMateriais((l) => l.map((x) => (x.id === m.id ? m : x)));
-      Alert.alert('Erro', e instanceof ErroApi ? e.message : 'Não foi possível atualizar.');
+      avisar('Erro', e instanceof ErroApi ? e.message : 'Não foi possível atualizar.');
     }
   };
 
   const remover = (m: Material) =>
-    Alert.alert('Excluir material?', m.nome, [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Excluir',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await excluirMaterial(m.id);
-            setMateriais((l) => l.filter((x) => x.id !== m.id));
-          } catch (e) {
-            Alert.alert('Erro', e instanceof ErroApi ? e.message : 'Não foi possível excluir.');
-          }
-        },
-      },
-    ]);
+    confirmar('Excluir material?', m.nome, 'Excluir', async () => {
+      try {
+        await excluirMaterial(m.id);
+        setMateriais((l) => l.filter((x) => x.id !== m.id));
+      } catch (e) {
+        avisar('Erro', e instanceof ErroApi ? e.message : 'Não foi possível excluir.');
+      }
+    }, true);
 
   const soma = (l: Material[]) => l.reduce((t, m) => t + (Number(m.valorTotal) || 0), 0);
   const visiveis = filtro === 'TODAS' ? materiais : materiais.filter((m) => m.fase === filtro);

@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { avisar, confirmar } from './confirmar';
 import { atualizarEtapa, ErroApi, Etapa, listarEtapas } from './api';
 import { BarraProgresso, Cartao, Vazio } from './componentes';
 import { useSessao } from './sessao';
@@ -48,26 +49,21 @@ export default function CronogramaObra() {
 
   const alternar = (e: Etapa) => {
     if (!podeEditar) return;
-    Alert.alert(
+    confirmar(
       e.concluida ? 'Reabrir etapa?' : 'Concluir etapa?',
       `"${e.nomeEtapa}" ficará como ${e.concluida ? 'não concluída' : 'concluída'}.`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Confirmar',
-          onPress: async () => {
-            setSalvando(e.id);
-            try {
-              const nova = await atualizarEtapa({ ...e, concluida: !e.concluida });
-              setEtapas((lista) => lista.map((x) => (x.id === e.id ? nova : x)));
-            } catch (err) {
-              Alert.alert('Erro', err instanceof ErroApi ? err.message : 'Não foi possível atualizar a etapa.');
-            } finally {
-              setSalvando(null);
-            }
-          },
-        },
-      ],
+      'Confirmar',
+      async () => {
+        setSalvando(e.id);
+        try {
+          const nova = await atualizarEtapa({ ...e, concluida: !e.concluida });
+          setEtapas((lista) => lista.map((x) => (x.id === e.id ? nova : x)));
+        } catch (err) {
+          avisar('Erro', err instanceof ErroApi ? err.message : 'Não foi possível atualizar a etapa.');
+        } finally {
+          setSalvando(null);
+        }
+      },
     );
   };
 

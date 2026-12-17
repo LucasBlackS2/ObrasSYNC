@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ErroApi, excluirFuncionario, Funcionario, listarFuncionarios } from '../../ui/api';
 import { Cartao, Secao } from '../../ui/componentes';
+import { avisar, confirmar } from '../../ui/confirmar';
 import Painel from '../../ui/Painel';
 import { cores, espaco, fonte } from '../../ui/theme';
 
@@ -19,21 +20,14 @@ export default function GerenciarObra() {
   );
 
   const remover = (f: Funcionario) =>
-    Alert.alert('Remover funcionário?', f.nome, [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Remover',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await excluirFuncionario(f.id);
-            setFuncionarios((l) => l.filter((x) => x.id !== f.id));
-          } catch (e) {
-            Alert.alert('Erro', e instanceof ErroApi ? e.message : 'Não foi possível remover.');
-          }
-        },
-      },
-    ]);
+    confirmar('Remover funcionário?', f.nome, 'Remover', async () => {
+      try {
+        await excluirFuncionario(f.id);
+        setFuncionarios((l) => l.filter((x) => x.id !== f.id));
+      } catch (e) {
+        avisar('Erro', e instanceof ErroApi ? e.message : 'Não foi possível remover.');
+      }
+    }, true);
 
   return (
     <Painel
