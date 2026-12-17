@@ -2,7 +2,6 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { novaObras } from '../../services/obras';
-import Loading from '../Loading';
 export default function NovaObra() {
   const router = useRouter();
   const [nome, setNome] = useState('');
@@ -59,19 +58,6 @@ export default function NovaObra() {
     alert('Erro ao salvar obra.');
   }
 };
-  const [loading, setLoading] = useState(true);
-
-React.useEffect(() => {
-  const timer = setTimeout(() => {
-    setLoading(false);
-  }, 2000); // simula carregamento por 2 segundos
-
-  return () => clearTimeout(timer); // limpa o timer se o componente for desmontado
-}, []);
-
-if (loading) {
-  return <Loading />;
-}
 
   return (
     <View style={styles.container}>

@@ -2,7 +2,6 @@ import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { funcionarios } from "../../services/FuncionarioApi";
-import Loading from "../Loading";
 
 export default function Funcionario() {
   const router = useRouter();
@@ -10,19 +9,6 @@ export default function Funcionario() {
   const [cargo, setCargo] = useState('');
   const [sexo , setSexo] = useState('');
   const [idade, setIdade] = useState('');
-  const [loading, setLoading] = useState(true);
-
-React.useEffect(() => {
-  const timer = setTimeout(() => {
-    setLoading(false);
-  }, 2000); // simula carregamento por 2 segundos
-
-  return () => clearTimeout(timer); // limpa o timer se o componente for desmontado
-}, []);
-
-if (loading) {
-  return <Loading />;
-}
 
   const handlefuncionarios = async () => {
     if (!nome || !cargo || !sexo || !idade) {

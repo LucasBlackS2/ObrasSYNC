@@ -2,26 +2,12 @@ import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { loginUsuario } from "../../services/api";
-import Loading from "../Loading";
 export interface LoginProps {}
 
 export default function Login() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
-const [loading, setLoading] = useState(true);
-
-React.useEffect(() => {
-  const timer = setTimeout(() => {
-    setLoading(false);
-  }, 2000); // simula carregamento por 2 segundos
-
-  return () => clearTimeout(timer); // limpa o timer se o componente for desmontado
-}, []);
-
-if (loading) {
-  return <Loading />;
-}
   let tentativasLogin = 0;
 
 const handleLogin = async () => {

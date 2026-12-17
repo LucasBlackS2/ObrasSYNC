@@ -11,7 +11,6 @@ import {
   View,
 } from "react-native";
 
-import Loading from '@/componentes/Loading';
 import { API_BASE_URL } from "../services/config";
 interface Funcionario {
   id: number;
@@ -60,19 +59,6 @@ export default function GerenciarObra() {
       </View>
     </View>
   );
-  const [loading, setLoading] = useState(true);
-
-React.useEffect(() => {
-  const timer = setTimeout(() => {
-    setLoading(false);
-  }, 2000); // simula carregamento por 2 segundos
-
-  return () => clearTimeout(timer); // limpa o timer se o componente for desmontado
-}, []);
-
-if (loading) {
-  return <Loading />;
-}
   return (
     
     <ScrollView style={styles.container}>

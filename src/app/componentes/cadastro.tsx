@@ -2,7 +2,6 @@ import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { cadastrarUser } from "../services/cadastroApi";
-import Loading from "./Loading";
 
 export default function Cadastro() {
   const router = useRouter();
@@ -45,19 +44,6 @@ const handleCadastro = async () => {
     alert("Erro de conexão com o servidor");
   }
 };
-const [loading, setLoading] = useState(true);
-
-React.useEffect(() => {
-  const timer = setTimeout(() => {
-    setLoading(false);
-  }, 2000); // simula carregamento por 2 segundos
-
-  return () => clearTimeout(timer); // limpa o timer se o componente for desmontado
-}, []);
-
-if (loading) {
-  return <Loading />;
-}
 
 
 

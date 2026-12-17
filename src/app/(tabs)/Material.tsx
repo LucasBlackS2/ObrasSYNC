@@ -1,4 +1,3 @@
-import Loading from '@/componentes/Loading';
 import { Picker } from '@react-native-picker/picker';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -23,19 +22,6 @@ export default function GerenciarMateriais() {
   const [quantidadeTotal, setQuantidadeTotal] = useState('');
   const [valorTotal, setValorTotal] = useState('');
   const [materiais, setMateriais] = useState<Material[]>([]);
-  const [loading, setLoading] = useState(true);
-
-useEffect(() => {
-  const timer = setTimeout(() => {
-    setLoading(false);
-  }, 2000); // simula carregamento por 2 segundos
-
-  return () => clearTimeout(timer); // limpa o timer se o componente for desmontado
-}, []);
-
-if (loading) {
-  return <Loading />;
-}
 
   const adicionarMaterial = () => {
     if (!nome || !quantidadeTotal || !valorTotal) {
